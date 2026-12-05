@@ -441,7 +441,7 @@ const shotArak = (cam: CamInfo, t: number, out: Stage, id: number) => {
       { t0: 16.27, t1: 20.07, x0: c.x, z0, x1: c.x, z1: z0 + 4.26 },
     ], t, c.expr, () => ({ expr: c.expr, look: 0 }));
   }
-  stander(out, cam, id, farmer(4), 768, -2.9, 0, -1.2, "smile", 1, 0.95, 0.6);
+  stander(out, cam, id, farmer(4), 768, -6.9, 0, -5.9, "smile", 1, 0.95, 0.6);
   stander(out, cam, id, member(5), 955, -4.3, 0, 0.6, "smile", -1, 0.95, 0.5);
   smoke(out, -2.8, 4.6, -4.8, t);
 };
