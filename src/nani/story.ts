@@ -120,7 +120,7 @@ const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 3
 // (Portrait hfov is ~24 deg: Nani and the ship can never share one frame from the west —
 // hence the two-beat structure instead of a forced wide.) He descends NW at f447+.
 const K11a = (f: number) => dolly([-6.8, 3.4, 7.4], [1.4, 1.6, -5.8], pushK(f, 369, 0.0009), { fov: 44 });
-const K11b = (f: number) => dolly([-11.4, 2.9, 3.4], [-6.45, 1.9, 0.3], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
+const K11b = (f: number) => dolly([-12.6, 2.6, 1.2], [-6.5, 1.9, 0.4], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
 // Bid 12 (jalan desa fajar, S14): frames 488-559 are Map B. The visible procession
 // (560-601) rides a WIDE ELEVATED SIDE-TRACKING camera from the east verge — the whole
 // column in frame, Nani's red sash at its head. (Two earlier close rigs failed QA: heads
@@ -129,8 +129,8 @@ const headZ = (f: number) => -5.6 + 4.26 * smooth((f - 488) / 114);
 // The road is a narrow corridor (houses both sides) — no side rig survives it. FRONT
 // TRACKING instead: the camera retreats ahead of the approaching column, Nani's face and
 // red sash to camera, kampung houses + the fat tree as the north backdrop.
-const K12a = (f: number): Shot => ({ pos: [-4.9, 2.1, headZ(f) + 6.8], look: [-5.35, 1.25, headZ(f) - 2.0], fov: 42 });
-const K12b = (f: number): Shot => ({ pos: [-4.7, 2.5, headZ(f) + 6.2], look: [-5.35, 1.3, headZ(f) - 2.2], fov: 40 });
+const K12a = (f: number): Shot => ({ pos: [-3.4, 2.1, headZ(f) + 6.8], look: [-5.0, 1.25, headZ(f) - 2.0], fov: 42 });
+const K12b = (f: number): Shot => ({ pos: [-3.2, 2.5, headZ(f) + 6.2], look: [-5.05, 1.3, headZ(f) - 2.2], fov: 40 });
 // Bid 13 (kota, S15): LOW STREET level as the prisoners are led in -> rise to HIGH
 // DIAGONAL overview of the arrests -> glide down to a REACTION CLOSE on Nani + Kusno
 // watching ("tanpa satu pun perlawanan", ~f665).

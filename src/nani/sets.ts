@@ -154,8 +154,9 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     // ---- world density (Falken 5 Des 18:55: no plain backgrounds) ----
     { // laundry cloths ON the line (they read as the village's morning washing)
       const cloth = ["#c8553d", "#e8dcc0", "#5d7a9c"];
+      const clothX = [-5.95, -2.6, -1.15]; // kept clear of the Bid-12 front-tracking axis (~x -4.4 at the line)
       cloth.forEach((cc, i) => {
-        const cl = mesh(g, new THREE.PlaneGeometry(0.72, 0.95), M("Cloth" + i, cc), -5.2 + i * 1.5, 1.68, -0.6);
+        const cl = mesh(g, new THREE.PlaneGeometry(0.72, 0.95), M("Cloth" + i, cc), clothX[i], 1.68, -0.6);
         cl.rotation.y = 0.25 - i * 0.14; cl.castShadow = true;
       });
       // bamboo fence along the west side of the road (the arak route, Bid. 12)
