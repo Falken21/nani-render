@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@react-three/fiber": "8.18.0",
+    "@react-three/postprocessing": "2.19.1",
+    "@remotion/cli": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "postprocessing": "6.37.8",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547",
+    "three": "0.169.0"
+  },
+  "description": "Nani Wartabone Bagian 2 render project (Remotion + three.js cartoon kit) \u2014 rendered via GitHub Actions.",
+  "devDependencies": {
+    "@types/react": "18.3.3",
+    "@types/three": "0.169.0",
+    "typescript": "5.5.4"
+  },
+  "name": "nani-render",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.ts NaniB2 out/b2.mp4"
+  },
+  "version": "1.0.0"
+}

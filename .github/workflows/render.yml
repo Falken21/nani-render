@@ -1,0 +1,88 @@
+name: Nani B2 Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "stills (QA frames) or render (full part 2 in 4 parallel chunks)"
+        type: choice
+        options:
+          - stills
+          - render
+        default: stills
+
+jobs:
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: Render stills
+        run: |
+          mkdir -p out/stills
+          for f in 40 150 240 320 430 545 650 750; do
+            echo "=== still frame $f ==="
+            npx remotion still src/index.ts NaniB2 "out/stills/f${f}.png" --frame=$f --scale=0.5 --log=error
+          done
+          ls -la out/stills/
+      - name: Upload stills
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: out/stills/
+
+  render:
+    if: inputs.mode == 'render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { start: 0, frames: "0-197" }
+          - { start: 198, frames: "198-395" }
+          - { start: 396, frames: "396-593" }
+          - { start: 594, frames: "594-791" }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Runner specs
+        run: |
+          echo "nproc: $(nproc)"; free -h | head -2
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: Render chunk ${{ matrix.frames }}
+        run: |
+          mkdir -p out
+          echo "RENDER_START=$(date +%s)" >> "$GITHUB_ENV"
+          time npx remotion render src/index.ts NaniB2 "out/part${{ matrix.start }}.mp4" --frames=${{ matrix.frames }} --concurrency=4 --log=info
+          echo "RENDER_END=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Timing
+        run: |
+          echo "RENDER_SECONDS=$((RENDER_END - RENDER_START))"
+          ls -la out/
+      - name: Upload chunk
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.start }}
+          path: out/
