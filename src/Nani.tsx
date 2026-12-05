@@ -137,8 +137,8 @@ const MapA: React.FC<{ u: number; f: number }> = ({ u, f }) => {
           <text x="878" y="252" textAnchor="end" fontSize="42" fontWeight="bold" fill="#f4e8d4" letterSpacing="2">MANADO</text>
           <text x="878" y="292" textAnchor="end" fontSize="27" fill="#ffb59d">pusat kekuasaan Belanda</text>
           <g opacity={gOn}>
-            <text x="395" y="712" textAnchor="middle" fontSize="46" fontWeight="bold" fill="#ffe9c4" letterSpacing="2">GORONTALO</text>
-            <text x="395" y="752" textAnchor="middle" fontSize="27" fill="#ffd9a0">utusan Suwawa menghadap ke sini</text>
+            <text x="300" y="712" textAnchor="start" fontSize="46" fontWeight="bold" fill="#ffe9c4" letterSpacing="2">GORONTALO</text>
+            <text x="300" y="752" textAnchor="start" fontSize="27" fill="#ffd9a0">utusan Suwawa menghadap ke sini</text>
           </g>
         </g>
       </g>

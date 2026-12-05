@@ -109,24 +109,28 @@ const K8a = (f: number) => dolly([2.6, 2.3, 8.8], [-0.2, 1.15, -4.0], pushK(f, 1
 const K8b = (f: number) => dolly([2.2, 2.1, 7.4], [-0.5, 1.1, -3.0], pushK(f, 168, 0.0012), { fov: 41 });
 // Bid 9 (kota, S11): LOW SIDE profile of the office door as carriers burst out -> glide to
 // HIGH DIAGONAL FRONT over the lorry; tightening toward the truck bed (~f245 punch zone).
-const K9a = (f: number) => dolly([-1.2, 1.3, 2.8], [2.6, 1.0, -3.4], pushK(f, 200, 0.001), { fov: 41 });
-const K9b = (f: number) => dolly([1.8, 3.1, 2.2], [3.5, 0.95, -2.8], pushK(f, 240, 0.0012), { fov: 38 });
+const K9a = (f: number) => dolly([-0.9, 1.35, 3.0], [3.0, 1.0, -3.3], pushK(f, 200, 0.001), { fov: 41 });
+const K9b = (f: number) => dolly([0.4, 3.4, 4.4], [3.6, 0.9, -2.6], pushK(f, 240, 0.0012), { fov: 40 });
 // Bid 10 (pelabuhan, S12) is fully replaced by the realistic insert (frames 283-368).
 const K10a = (f: number) => dolly([-6.6, 2.5, 6.8], [1.2, 1.9, -6.0], pushK(f, 283, 0.0011), { fov: 44 });
 const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 330, 0.0011), { fov: 44 });
-// Bid 11 (bukit, S13): WIDE HIGH context (dome + harbour + sea in one frame) -> glide to
-// a SIDE-PROFILE CLOSE of Nani on the dome with the burning harbour behind him; the
-// close-in carries the "Inilah saatnya" punch (~f428). He descends NW at f447+.
-const K11a = (f: number) => dolly([4.5, 5.2, 6.8], [-5.4, 1.2, -0.4], pushK(f, 369, 0.0009), { fov: 44 });
-const K11b = (f: number) => dolly([-10.4, 2.9, 4.8], [-6.45, 1.85, 0.35], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
+// Bid 11 (bukit, S13): the sentence's object first — a HARBOUR WIDE (the proven Bid-10
+// framing family: warehouse + Kalio + fire) — then a pan-glide west to a SIDE-PROFILE
+// CLOSE of Nani on the dome; the close-in carries the "Inilah saatnya" punch (~f428).
+// (Portrait hfov is ~24 deg: Nani and the ship can never share one frame from the west —
+// hence the two-beat structure instead of a forced wide.) He descends NW at f447+.
+const K11a = (f: number) => dolly([-6.8, 3.4, 7.4], [1.4, 1.6, -5.8], pushK(f, 369, 0.0009), { fov: 44 });
+const K11b = (f: number) => dolly([-11.4, 2.9, 3.4], [-6.45, 1.9, 0.3], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
 // Bid 12 (jalan desa fajar, S14): frames 488-559 are Map B. The visible procession
 // (560-601) rides a WIDE ELEVATED SIDE-TRACKING camera from the east verge — the whole
 // column in frame, Nani's red sash at its head. (Two earlier close rigs failed QA: heads
 // cut / canopy filled the frame — this wide side rig replaces them.)
 const headZ = (f: number) => -5.6 + 4.26 * smooth((f - 488) / 114);
-const midZ = (f: number) => headZ(f) - 4.8; // the column trails ~9.6 behind its head
-const K12a = (f: number): Shot => ({ pos: [0.9, 3.1, midZ(f) - 1.2], look: [-5.35, 1.05, midZ(f) + 0.4], fov: 43 });
-const K12b = (f: number): Shot => ({ pos: [0.7, 2.9, midZ(f) - 1.0], look: [-5.35, 1.1, midZ(f) + 0.5], fov: 41 });
+// The road is a narrow corridor (houses both sides) — no side rig survives it. FRONT
+// TRACKING instead: the camera retreats ahead of the approaching column, Nani's face and
+// red sash to camera, kampung houses + the fat tree as the north backdrop.
+const K12a = (f: number): Shot => ({ pos: [-4.9, 2.1, headZ(f) + 6.8], look: [-5.35, 1.25, headZ(f) - 2.0], fov: 42 });
+const K12b = (f: number): Shot => ({ pos: [-4.7, 2.5, headZ(f) + 6.2], look: [-5.35, 1.3, headZ(f) - 2.2], fov: 40 });
 // Bid 13 (kota, S15): LOW STREET level as the prisoners are led in -> rise to HIGH
 // DIAGONAL overview of the arrests -> glide down to a REACTION CLOSE on Nani + Kusno
 // watching ("tanpa satu pun perlawanan", ~f665).
