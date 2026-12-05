@@ -368,7 +368,8 @@ const shotTangan = (cam: CamInfo, t: number, out: Stage, id: number) => {
 // Bid 8 (S10): a young messenger RUNS in with the news; Nani rises and strides out.
 const shotUtusan = (cam: CamInfo, t: number, out: Stage, id: number) => {
   walker(out, cam, id, farmer(5), 775, 0.92, [
-    { t0: 3.57, t1: 5.90, x0: -0.6, z0: -12.5, x1: -0.75, z1: -3.7 },
+    { t0: 3.57, t1: 4.70, x0: -0.6, z0: -12.5, x1: 2.6, z1: -3.2 },
+    { t0: 4.70, t1: 5.90, x0: 2.6, z0: -3.2, x1: -1.15, z1: -1.45 },
   ], t, "nervous", () => ({ expr: "nervous", look: 1, wave: 0.7 }));
   walker(out, cam, id, NANI, 700, 1, [
     { t0: 6.00, t1: 6.63, x0: -1.35, z0: -2.15, x1: 0.7, z1: -0.3 },
@@ -424,24 +425,24 @@ const shotBukit = (cam: CamInfo, t: number, out: Stage, id: number) => {
 // head; neighbours watch from their doors. The camera travels with them.
 const shotArak = (cam: CamInfo, t: number, out: Stage, id: number) => {
   const column: { who: Who; i: number; x: number; back: number; sc: number; expr: Expr }[] = [
-    { who: NANI, i: 700, x: -0.55, back: 0, sc: 1, expr: "stern" },
-    { who: KUSNO, i: 720, x: -0.95, back: 1.2, sc: 0.99, expr: "stern" },
-    { who: member(0), i: 920, x: -0.3, back: 2.4, sc: 0.98, expr: "stern" },
-    { who: member(1), i: 927, x: -0.85, back: 3.6, sc: 0.97, expr: "neutral" },
-    { who: member(2), i: 934, x: -0.35, back: 4.8, sc: 0.98, expr: "neutral" },
-    { who: farmer(0), i: 740, x: -0.8, back: 6.0, sc: 0.96, expr: "neutral" },
-    { who: farmer(1), i: 747, x: -0.3, back: 7.2, sc: 0.96, expr: "neutral" },
-    { who: member(3), i: 941, x: -0.75, back: 8.4, sc: 0.97, expr: "stern" },
-    { who: farmer(2), i: 754, x: -0.4, back: 9.6, sc: 0.95, expr: "neutral" },
+    { who: NANI, i: 700, x: -5.35, back: 0, sc: 1, expr: "stern" },
+    { who: KUSNO, i: 720, x: -5.75, back: 1.2, sc: 0.99, expr: "stern" },
+    { who: member(0), i: 920, x: -5.1, back: 2.4, sc: 0.98, expr: "stern" },
+    { who: member(1), i: 927, x: -5.65, back: 3.6, sc: 0.97, expr: "neutral" },
+    { who: member(2), i: 934, x: -5.15, back: 4.8, sc: 0.98, expr: "neutral" },
+    { who: farmer(0), i: 740, x: -5.6, back: 6.0, sc: 0.96, expr: "neutral" },
+    { who: farmer(1), i: 747, x: -5.1, back: 7.2, sc: 0.96, expr: "neutral" },
+    { who: member(3), i: 941, x: -5.55, back: 8.4, sc: 0.97, expr: "stern" },
+    { who: farmer(2), i: 754, x: -5.2, back: 9.6, sc: 0.95, expr: "neutral" },
   ];
   for (const c of column) {
-    const z0 = -6.2 - c.back;
+    const z0 = -5.6 - c.back;
     walker(out, cam, id, c.who, c.i, c.sc, [
       { t0: 16.27, t1: 20.07, x0: c.x, z0, x1: c.x, z1: z0 + 4.26 },
     ], t, c.expr, () => ({ expr: c.expr, look: 0 }));
   }
   stander(out, cam, id, farmer(4), 768, -2.9, 0, -1.2, "smile", 1, 0.95, 0.6);
-  stander(out, cam, id, member(5), 955, 1.9, 0, 0.9, "smile", -1, 0.95, 0.5);
+  stander(out, cam, id, member(5), 955, -4.3, 0, 0.6, "smile", -1, 0.95, 0.5);
   smoke(out, -2.8, 4.6, -4.8, t);
 };
 // Bid 13 (S15): nine o'clock — youths at every door; the officials are walked out under escort.
