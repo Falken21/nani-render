@@ -96,19 +96,19 @@ const K10a = (f: number) => dolly([-6.6, 2.5, 6.8], [1.2, 1.9, -6.0], pushK(f, 2
 const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 330, 0.0011), { fov: 44 });
 // Bid 11 (bukit, S13): over Nani's shoulder from the grass dome — the burning harbour below,
 // smoke column centre-frame; push-in on "Inilah saatnya" (~f440), then ease as he descends.
-const K11a = (f: number) => dolly([-6.5, 26, 27], [-6.5, 0, 0.5], pushK(f, 369, 0), { fov: 43 }); // DEBUG top-down probe
-const K11b = (f: number) => dolly([-11.8, 3.6, 7.8], [-5.6, 1.9, -4.2], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
+const K11a = (f: number) => dolly([-1.5, 4.2, -10.5], [-6.0, 1.6, 0.0], pushK(f, 369, 0.001), { fov: 43 });
+const K11b = (f: number) => dolly([-0.5, 3.8, -11.0], [-7.2, 1.4, -0.8], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
 // Bid 12 (jalan desa fajar, S14 + napas): travelling rig ALONGSIDE the marching column —
 // the camera itself walks with them (desa travelling rig), head of column kept centre.
 const K12a = (f: number) => {
   const u = clamp01((f - 488) / 114);
   const z = -5.6 + u * 4.26;
-  return dolly([-9.5, 2.0, z + 4.6], [-5.05, 1.2, z - 0.6], pushK(f, 488, 0.0006), { fov: 42 });
+  return dolly([-9.5, 2.0, z + 5.2], [-5.05, 1.2, z - 0.6], pushK(f, 488, 0.0006), { fov: 42 });
 };
 const K12b = (f: number) => {
   const u = clamp01((f - 488) / 114);
   const z = -5.6 + u * 4.26;
-  return dolly([-9.3, 1.9, z + 4.3], [-4.9, 1.15, z - 0.4], pushK(f, 545, 0.0009), { fov: 42 });
+  return dolly([-9.3, 1.9, z + 5.1], [-4.9, 1.15, z - 0.4], pushK(f, 545, 0.0009), { fov: 42 });
 };
 // Bid 13 (kota, S15): youths at the doors; the escorted officials walk toward the yard.
 const K13a = (f: number) => dolly([2.7, 1.95, 5.7], [-0.5, 1.3, -4.3], pushK(f, 602, 0.0012), { fov: 42 });
