@@ -31,7 +31,7 @@ jobs:
       - name: Render stills
         run: |
           mkdir -p out/stills
-          for f in 470 580; do
+          for f in 455 470; do
             echo "=== still frame $f ==="
             npx remotion still src/index.ts NaniB2 "out/stills/f${f}.png" --frame=$f --scale=0.5 --log=error
           done

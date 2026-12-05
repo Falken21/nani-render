@@ -120,7 +120,7 @@ const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 3
 // (Portrait hfov is ~24 deg: Nani and the ship can never share one frame from the west —
 // hence the two-beat structure instead of a forced wide.) He descends NW at f447+.
 const K11a = (f: number) => dolly([-6.8, 3.4, 7.4], [1.4, 1.6, -5.8], pushK(f, 369, 0.0009), { fov: 44 });
-const K11b = (f: number) => dolly([-12.6, 2.6, 1.2], [-6.5, 1.9, 0.4], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
+const K11b = (f: number) => dolly([-12.8, 2.6, 2.9], [-7.6, 1.6, -0.5], pushK(f, 425, 0.0013, 0.013, 28), { fov: 41 });
 // Bid 12 (jalan desa fajar, S14): frames 488-559 are Map B. The visible procession
 // (560-601) rides a WIDE ELEVATED SIDE-TRACKING camera from the east verge — the whole
 // column in frame, Nani's red sash at its head. (Two earlier close rigs failed QA: heads
