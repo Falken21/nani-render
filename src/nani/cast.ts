@@ -419,7 +419,7 @@ const shotBukit = (cam: CamInfo, t: number, out: Stage, id: number) => {
   walker(out, cam, id, NANI, 700, 1, [
     { t0: 14.90, t1: 16.27, x0: -6.5, z0: 0.5, x1: -9.1, z1: -2.1 },
   ], t, "stern", () => ({ expr: "stern", look: 1 }));
-  stander(out, cam, id, KUSNO, 720, -4.4, floorY(-4.4, -0.9), -0.9, "stern", -1, 0.98);
+  stander(out, cam, id, KUSNO, 720, -9.8, 0, 3.0, "stern", -1, 0.98); // PROBE: ground level SW of the dome (diagnostic)
 };
 // Bid 12 (S14 + napas): dawn — the column marches out of Suwawa toward the town, Nani at its
 // head; neighbours watch from their doors. The camera travels with them.
