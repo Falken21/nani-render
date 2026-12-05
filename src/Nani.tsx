@@ -102,8 +102,8 @@ const lerpN = (a: number, b: number, u: number) => a + (b - a) * u;
 const SULAWESI = "M120,760 L300,690 L470,620 L640,540 L780,430 L905,330 L960,370 L880,470 L800,560 L845,700 L920,1010 L855,1175 L745,905 L690,900 L655,1260 L545,1445 L465,1100 L425,905 L345,1185 L255,1025 L275,815 L150,845 Z";
 const MapA: React.FC<{ u: number; f: number }> = ({ u, f }) => {
   const e = smo((u - 0.04) / 0.46);                    // camera zoom-in over the first half
-  const s = 1 + 0.55 * e;
-  const fx = lerpN(540, 618, e), fy = lerpN(950, 505, e);
+  const s = 1 + 0.3 * e;
+  const fx = lerpN(540, 650, e), fy = lerpN(950, 465, e);
   const arrow = cl01((u - 0.34) / 0.34);               // messenger arrow sweeps Manado -> Gorontalo
   const gOn = cl01((u - 0.62) / 0.2);                  // Gorontalo ignites orange
   const pulse = 1 + 0.18 * Math.sin(f * 0.35);
@@ -133,13 +133,13 @@ const MapA: React.FC<{ u: number; f: number }> = ({ u, f }) => {
         <circle cx="905" cy="330" r="15" fill="#ff5a3c" stroke="#ffe9d8" strokeWidth="4" />
         <circle cx="395" cy="600" r={86 * pulse} fill="url(#glowO)" opacity={gOn} />
         <circle cx="395" cy="600" r="16" fill="#ff9d2e" stroke="#fff3da" strokeWidth="4" opacity={gOn} />
-      </g>
-      <g fontFamily="Georgia, 'Times New Roman', serif">
-        <text x="872" y="238" textAnchor="end" fontSize="47" fontWeight="bold" fill="#f4e8d4" letterSpacing="2">MANADO</text>
-        <text x="872" y="282" textAnchor="end" fontSize="30" fill="#ffb59d">pusat kekuasaan Belanda</text>
-        <g opacity={gOn}>
-          <text x="395" y="716" textAnchor="middle" fontSize="50" fontWeight="bold" fill="#ffe9c4" letterSpacing="2">GORONTALO</text>
-          <text x="395" y="762" textAnchor="middle" fontSize="30" fill="#ffd9a0">utusan Suwawa menghadap ke sini</text>
+        <g fontFamily="Georgia, 'Times New Roman', serif">
+          <text x="878" y="252" textAnchor="end" fontSize="42" fontWeight="bold" fill="#f4e8d4" letterSpacing="2">MANADO</text>
+          <text x="878" y="292" textAnchor="end" fontSize="27" fill="#ffb59d">pusat kekuasaan Belanda</text>
+          <g opacity={gOn}>
+            <text x="395" y="712" textAnchor="middle" fontSize="46" fontWeight="bold" fill="#ffe9c4" letterSpacing="2">GORONTALO</text>
+            <text x="395" y="752" textAnchor="middle" fontSize="27" fill="#ffd9a0">utusan Suwawa menghadap ke sini</text>
+          </g>
         </g>
       </g>
       <rect x="0" y="0" width="1080" height="118" fill="#0d1b28" opacity="0.88" />
