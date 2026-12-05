@@ -1,8 +1,13 @@
-// The Bagian-1 cast: Nani Wartabone (crimson jacket — the colour probe tracks him), Kusno
-// (green), Suwawa farmers, copra porters, a Dutch patrol (kit riflemen) and the twelve
-// committee members. EVERY character walks / relocates per the timed script (Falken's rule);
-// the seated twelve stay alive through blinks, gaze shifts and expression swaps on sentence
-// boundaries. Ambient life (Qfact): kitchen smoke, swaying steam-puffs over the village.
+// The Bagian-2 cast — design LOCKED at Bagian 1 v2 (Falken 5 Des 2026, DESAIN-NANI.md):
+// Nani Wartabone wears the black peci with gold thread, clean white shirt, RED diagonal
+// chest sash and gold buttons, drawn 6% larger (NANI_SCALE) and raked by a warm hero key
+// light (sets.ts heroSpots); the colour probe tracks his red sash. Kusno (green), Suwawa
+// farmers, copra porters, Dutch officials (kit riflemen) and the twelve committee members
+// stay plain so the contrast works.
+// v2 CHOREOGRAPHY RULE: every relocation is ORIGIN -> DESTINATION -> ACTION tied to the
+// sentence being spoken; a character the narration does not move STAYS PUT with micro-life
+// only (blinks, gaze, expression swaps on sentence boundaries). Nobody paces.
+// Ambient life (Qfact): kitchen smoke over Suwawa.
 import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, fxShadow, fxContact, fxPuff, fxBlob,
@@ -238,7 +243,8 @@ let NOW_T = 0;
 const performance0 = () => NOW_T;
 
 // ---------------- people ----------------
-const NANI: Who = { i: 700, o: { jacket: "#b03024", pants: "#37404f", boots: "#4a3426", hat: "hair", hair: "#241a12", skin: "#eec39a" }, okey: "nani" };
+const NANI: Who = { i: 700, o: { jacket: "#f2ecdd", pants: "#2e3440", boots: "#4a3426", hat: "peci", dsash: "#c8102e", buttons: "#c9a24e", hair: "#241a12", skin: "#eec39a" }, okey: "nani" };
+const NANI_SCALE = 1.06; // drawn larger than every villager: instant hero read (DESAIN-NANI.md)
 const KUSNO: Who = { i: 720, o: { jacket: "#2f7a3e", pants: "#37404f", boots: "#3a2c1c", hat: "hair", hair: "#241a12", skin: "#e8b98a" }, okey: "kusno" };
 const farmer = (v: number): Who => ({ i: 740 + v * 7, o: { ...townsfolk(v + 2), hat: "cap", cap: "#8a6a34" }, okey: "farmer" + v });
 const porter = (v: number): Who => ({ i: 800 + v * 7, o: townsfolk(v + 4), okey: "porter" + v });
@@ -322,6 +328,20 @@ const fxCase = (p: PenT) => {
 const caseFx = (out: Stage, x: number, y: number, z: number) => {
   out.fx.push({ key: "case", cw: 200, ch: 160, draw: (p) => fxCase(p), x, y, z, w: 0.52, h: 0.42, soft: false });
 };
+// distant birds (ambient life, Falken 5 Des 18:55): two arcs flapping, drifting slowly.
+const fxBird = (p: PenT, ph: number) => {
+  const fl = Math.sin(ph * Math.PI * 2) * 11;
+  p.line([[26, 74], [66, 52 + fl], [100, 64]], "rgba(43,38,32,0.85)", 7, false);
+  p.line([[100, 64], [134, 52 - fl], [174, 74]], "rgba(43,38,32,0.85)", 7, false);
+};
+const birdsFx = (out: Stage, t: number, bx: number, by: number, bz: number) => {
+  for (let i = 0; i < 3; i++) {
+    const ph = q((t * 0.9 + i * 0.37) % 1, 8);
+    const x = bx + ((t * 0.5 + i * 3.1) % 13) - 6.5;
+    const y = by + Math.sin(t * 0.7 + i * 2.1) * 0.35 + i * 0.4;
+    out.fx.push({ key: `bird${ph}-${i}`, cw: 200, ch: 120, draw: (p) => fxBird(p, ph), x, y, z: bz - i * 1.3, w: 0.85, h: 0.5, soft: false });
+  }
+};
 const flameFx = (out: Stage, x: number, y: number, z: number, w: number, h: number, t: number, seed: number) => {
   const ph = q((t * 1.7 + seed) % 1, 10);
   out.fx.push({ key: `flame${ph}-${seed}`, cw: 240, ch: 300, draw: (p) => fxFlame(p, ph), x, y, z, w, h, soft: false });
@@ -361,7 +381,7 @@ const shotTangan = (cam: CamInfo, t: number, out: Stage, id: number) => {
       { mode: "stand", expr: i === 3 ? "grin" : "stern", blink: lidAt(t, 920 + i * 7, SWAPS[id] ?? []), look: i % 3 - 1, ...(wave !== undefined ? { wave } : {}) }, {}, 0.96));
     blob(out, sx, 0, sz, 0.96);
   }
-  stander(out, cam, id, NANI, 700, 0, 0, -2.62, "stern", 0);
+  stander(out, cam, id, NANI, 700, 0, 0, -2.62, "stern", 0, NANI_SCALE);
   const steps = t < 0.45 ? 0 : Math.min(9, Math.floor((t - 0.45) / 0.30) + 1);
   if (steps > 0) out.fx.push({ key: `hands${steps}`, cw: 400, ch: 300, draw: (p) => fxHands(p, steps), x: 0, y: 0.86, z: -1.2, w: 1.12, h: 0.84, soft: false });
 };
@@ -371,7 +391,7 @@ const shotUtusan = (cam: CamInfo, t: number, out: Stage, id: number) => {
     { t0: 3.57, t1: 4.70, x0: -0.6, z0: -12.5, x1: 2.6, z1: -3.2 },
     { t0: 4.70, t1: 5.90, x0: 2.6, z0: -3.2, x1: -1.15, z1: -1.45 },
   ], t, "nervous", () => ({ expr: "nervous", look: 1, wave: 0.7 }));
-  walker(out, cam, id, NANI, 700, 1, [
+  walker(out, cam, id, NANI, 700, NANI_SCALE, [
     { t0: 6.00, t1: 6.63, x0: -1.35, z0: -2.15, x1: 0.7, z1: -0.3 },
   ], t, "stern", () => ({ expr: "stern", look: 1 }));
   walker(out, cam, id, KUSNO, 720, 1, [
@@ -383,8 +403,10 @@ const shotUtusan = (cam: CamInfo, t: number, out: Stage, id: number) => {
   ], t, "neutral", () => ({ expr: "neutral", look: -1, wave: 0.5 }));
   smoke(out, -2.8, 4.6, -4.8, t);
 };
-// Bid 9 (S11): Dutch officials scurry — suitcases from the office door to the lorry, back for
-// more; a third paces. Panic in motion, nobody stands still.
+// Bid 9 (S11): Dutch officials evacuate — every trip is ORIGIN -> DESTINATION -> ACTION
+// (v2 rule, no pacing): two men shuttle suitcases office door -> lorry bed and back for
+// more (the shuttle IS the evacuation the sentence describes); the third carries one
+// crate office -> lorry, then STAYS at the bed stacking and strapping the load.
 const shotPanik = (cam: CamInfo, t: number, out: Stage, id: number) => {
   const a = walker(out, cam, id, patrol(0), 860, 1, [
     { t0: 6.75, t1: 7.95, x0: 0.3, z0: -5.5, x1: 4.3, z1: -1.9 },
@@ -396,10 +418,10 @@ const shotPanik = (cam: CamInfo, t: number, out: Stage, id: number) => {
     { t0: 8.45, t1: 9.43, x0: 4.5, z0: -2.3, x1: 1.2, z1: -5.0 },
   ], t, "nervous", () => ({ expr: "nervous", look: -1 }));
   if (t < 8.3) caseFx(out, b.x + 0.3, 0.82, b.z + 0.26);
-  walker(out, cam, id, patrol(2), 874, 1, [
-    { t0: 6.67, t1: 7.90, x0: -2.6, z0: -4.4, x1: -0.6, z1: -4.1 },
-    { t0: 8.00, t1: 9.30, x0: -0.6, z0: -4.1, x1: -2.8, z1: -4.5 },
-  ], t, "nervous", () => ({ expr: "nervous", look: 0 }));
+  const c = walker(out, cam, id, patrol(2), 874, 1, [
+    { t0: 6.80, t1: 8.15, x0: 0.95, z0: -5.35, x1: 4.85, z1: -2.65 },
+  ], t, "nervous", (tt) => tt < 8.15 ? { expr: "nervous", look: 1 } : { expr: "nervous", look: 1, wave: 0.45 });
+  if (t < 8.2) caseFx(out, c.x + 0.3, 0.82, c.z + 0.26);
 };
 // Bid 10 (S12): the scorched-earth fire — flames take the warehouse and the Kalio while the
 // porters watch from a distance, one backing away.
@@ -416,7 +438,8 @@ const shotBakar = (cam: CamInfo, t: number, out: Stage, id: number) => {
 // turns and strides down toward home. The fire burns on below, unattended.
 const shotBukit = (cam: CamInfo, t: number, out: Stage, id: number) => {
   harbourFire(out, t, 1);
-  walker(out, cam, id, NANI, 700, 1, [
+  birdsFx(out, t, 2.0, 7.6, -9.0);
+  walker(out, cam, id, NANI, 700, NANI_SCALE, [
     { t0: 14.90, t1: 16.27, x0: -6.5, z0: 0.5, x1: -9.1, z1: -2.1 },
   ], t, "stern", () => ({ expr: "stern", look: 1 }));
   stander(out, cam, id, KUSNO, 720, -4.2, floorY(-4.2, -1.4), -1.4, "stern", -1, 0.98);
@@ -424,8 +447,9 @@ const shotBukit = (cam: CamInfo, t: number, out: Stage, id: number) => {
 // Bid 12 (S14 + napas): dawn — the column marches out of Suwawa toward the town, Nani at its
 // head; neighbours watch from their doors. The camera travels with them.
 const shotArak = (cam: CamInfo, t: number, out: Stage, id: number) => {
+  birdsFx(out, t, -4.0, 6.8, -7.0);
   const column: { who: Who; i: number; x: number; back: number; sc: number; expr: Expr }[] = [
-    { who: NANI, i: 700, x: -5.35, back: 0, sc: 1, expr: "stern" },
+    { who: NANI, i: 700, x: -5.35, back: 0, sc: NANI_SCALE, expr: "stern" },
     { who: KUSNO, i: 720, x: -5.75, back: 1.2, sc: 0.99, expr: "stern" },
     { who: member(0), i: 920, x: -5.1, back: 2.4, sc: 0.98, expr: "stern" },
     { who: member(1), i: 927, x: -5.65, back: 3.6, sc: 0.97, expr: "neutral" },
@@ -468,7 +492,7 @@ const shotTangkap = (cam: CamInfo, t: number, out: Stage, id: number) => {
   walker(out, cam, id, member(3), 941, 1, [
     { t0: 20.50, t1: 22.20, x0: 1.0, z0: -5.3, x1: 8.8, z1: -4.4 },
   ], t, "stern", () => ({ expr: "stern", look: -1 }));
-  stander(out, cam, id, NANI, 700, 3.4, 0, -0.6, "stern", -1);
+  stander(out, cam, id, NANI, 700, 3.4, 0, -0.6, "stern", -1, NANI_SCALE);
   stander(out, cam, id, KUSNO, 720, 4.35, 0, -1.15, "neutral", -1, 0.98);
 };
 // Bid 14 (S16): the town changes hands — townsfolk cross the street freely in both

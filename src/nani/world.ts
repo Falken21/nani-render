@@ -164,6 +164,8 @@ export class World {
       const fl = 1 + Math.sin(t * 11 + i * 2.4) * 0.13 + Math.sin(t * 23 + i) * 0.06;
       o.scale.setScalar(fl);
     });
+    // v2 hero key lights: warm rake on Nani's ground only, level per shot (0 elsewhere)
+    for (const h of NANI.heroSpots) h.spot.intensity = h.levels[id] ?? 0;
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);

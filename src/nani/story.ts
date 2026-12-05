@@ -39,6 +39,21 @@ export const SHOTS: ShotDef[] = [
 ];
 export const PART2_END = TOTAL;
 
+// ---- SUPPORTING INSERTS (Falken 5 Des 18:37 GeoMapping maps + 18:39 realistic image) ----
+// They REPLACE shots inside the existing 792 frames (no duration change), cut hard at
+// phrase boundaries. Map A: S10's messenger shot becomes the Sulawesi map (Manado glows
+// red, an arrow sweeps to Gorontalo). Real insert: S12's burning harbour becomes a
+// full-frame photorealistic AI image (ship Kalio + copra warehouse). Map B: the first
+// 2.40 s of S14 draw the Suwawa -> Kota Gorontalo route, then the procession shot plays.
+export type InsertKind = "mapA" | "mapB" | "real";
+export type Insert = { a: number; b: number; kind: InsertKind }; // [a, b) frames
+export const INSERTS: Insert[] = [
+  { a: 107, b: 200, kind: "mapA" },  // 93 frames = 3.10 s
+  { a: 283, b: 369, kind: "real" },  // 86 frames = 2.87 s
+  { a: 488, b: 560, kind: "mapB" },  // 72 frames = 2.40 s (maps total 5.50 s)
+];
+export const insertAt = (f: number): Insert | null => INSERTS.find((i) => f >= i.a && f < i.b) ?? null;
+
 /** shot lookup BY ID (kit bug fix: never SHOTS[id-1] — ids are not array indices) */
 export const shotById = (id: number): ShotDef => SHOTS.find((x) => x.id === id) ?? SHOTS[0];
 export const layersAt = (f: number): { id: number; alpha: number; clip?: number }[] => {
@@ -79,54 +94,59 @@ const drifted = (s: (f: number) => Shot, amp = 0.18, per = 300, ph = 0) => (f: n
   return { ...c, pos: [c.pos[0] + d, c.pos[1] + Math.sin(((f + ph) / (per * 1.7)) * Math.PI * 2) * amp * 0.3, c.pos[2] + d * 0.35] as V3 };
 };
 
-// Bid 7 (rapat interior, S9): medium on the circle, push IN to the central table where the
-// hands stack; a CeritaJo punch lands on the last word ("merdeka", ~f92).
-const K7a = (f: number) => dolly([0.3, 2.7, 7.6], [0.0, 1.05, -1.3], pushK(f, 0, 0.0016), { fov: 43 });
-const K7b = (f: number) => dolly([-0.8, 2.5, 7.3], [0.2, 1.0, -1.4], pushK(f, 55, 0.0018, 0.014, 26), { fov: 42 });
-// Bid 8 (Suwawa, S10): the messenger runs in from the far path; camera drifts with the news,
-// then reframes as Nani strides out.
+// CAMERA RULES (Falken 5 Des 18:53, standing): angles VARY for real — front, side,
+// back/over-shoulder, diagonal, light top-down, low angle — chosen per sentence; close-up
+// on claim nouns + key reactions; zoom-in for growing emphasis, zoom-out to open context,
+// always triggered by the spoken phrase; motion eased and fluid (glide key mixes +
+// pushK), never stiff/linear. The key-mix system below eases every transition.
+// Bid 7 (rapat interior, S9): HIGH DIAGONAL over the circle (context) -> glide to FRONT
+// CLOSE on Nani presiding -> punch tightening through "merdeka sekarang" (~f92).
+const K7a = (f: number) => dolly([3.8, 3.8, 3.4], [0.0, 0.7, -1.2], pushK(f, 0, 0.0012), { fov: 42 });
+const K7b = (f: number) => dolly([0.95, 1.75, 1.3], [0.0, 1.32, -2.42], pushK(f, 40, 0.0016), { fov: 40 });
+const K7c = (f: number) => dolly([0.5, 1.62, 0.1], [0.0, 1.42, -2.58], pushK(f, 78, 0.002, 0.014, 26), { fov: 35 });
+// Bid 8 (Suwawa, S10) is fully replaced by Map A (frames 107-199); rig kept for reference.
 const K8a = (f: number) => dolly([2.6, 2.3, 8.8], [-0.2, 1.15, -4.0], pushK(f, 107, 0.0011), { fov: 41 });
 const K8b = (f: number) => dolly([2.2, 2.1, 7.4], [-0.5, 1.1, -3.0], pushK(f, 168, 0.0012), { fov: 41 });
-// Bid 9 (kota, S11): officials shuttle suitcases office -> truck; nervous pacing, push-in.
-const K9a = (f: number) => dolly([-4.2, 2.6, 9.6], [2.0, 1.2, -3.6], pushK(f, 200, 0.0012), { fov: 42 });
-const K9b = (f: number) => dolly([-3.4, 2.4, 8.8], [2.4, 1.2, -3.4], pushK(f, 245, 0.0012), { fov: 42 });
-// Bid 10 (pelabuhan, S12): wide on the warehouse + the Kalio at the quay; fire grows.
-// Slow push toward the burning bay.
+// Bid 9 (kota, S11): LOW SIDE profile of the office door as carriers burst out -> glide to
+// HIGH DIAGONAL FRONT over the lorry; tightening toward the truck bed (~f245 punch zone).
+const K9a = (f: number) => dolly([-3.1, 1.15, 0.2], [2.4, 0.95, -3.6], pushK(f, 200, 0.001), { fov: 41 });
+const K9b = (f: number) => dolly([1.8, 3.1, 2.2], [3.5, 0.95, -2.8], pushK(f, 240, 0.0012), { fov: 38 });
+// Bid 10 (pelabuhan, S12) is fully replaced by the realistic insert (frames 283-368).
 const K10a = (f: number) => dolly([-6.6, 2.5, 6.8], [1.2, 1.9, -6.0], pushK(f, 283, 0.0011), { fov: 44 });
 const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 330, 0.0011), { fov: 44 });
-// Bid 11 (bukit, S13): over Nani's shoulder from the grass dome — the burning harbour below,
-// smoke column centre-frame; push-in on "Inilah saatnya" (~f440), then ease as he descends.
-const K11a = (f: number) => dolly([-1.5, 4.2, -10.5], [-6.0, 1.6, 0.0], pushK(f, 369, 0.001), { fov: 43 });
-const K11b = (f: number) => dolly([-0.5, 3.8, -11.0], [-7.2, 1.4, -0.8], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
-// Bid 12 (jalan desa fajar, S14 + napas): travelling rig ALONGSIDE the marching column —
-// the camera itself walks with them (desa travelling rig), head of column kept centre.
-const K12a = (f: number) => {
-  const u = clamp01((f - 488) / 114);
-  const z = -5.6 + u * 4.26;
-  return dolly([-5.0, 2.3, z - 12.8], [-5.35, 1.3, z + 1.5], pushK(f, 488, 0.0006), { fov: 42 });
-};
-const K12b = (f: number) => {
-  const u = clamp01((f - 488) / 114);
-  const z = -5.6 + u * 4.26;
-  return dolly([-5.3, 2.2, z - 12.4], [-5.2, 1.25, z + 1.8], pushK(f, 545, 0.0009), { fov: 42 });
-};
-// Bid 13 (kota, S15): youths at the doors; the escorted officials walk toward the yard.
-const K13a = (f: number) => dolly([2.7, 1.95, 5.7], [-0.5, 1.3, -4.3], pushK(f, 602, 0.0012), { fov: 42 });
-const K13b = (f: number) => dolly([2.3, 1.9, 5.1], [-0.2, 1.25, -3.4], pushK(f, 652, 0.0012), { fov: 42 });
-// Bid 14 (kota, S16): the freed street from the OPPOSITE side (new angle), townsfolk
-// crossing both ways; the camera keeps drifting through the tail (S16 ends f775, part ends f791).
-const K14a = (f: number) => dolly([-3.5, 2.1, 6.3], [0.9, 1.25, -3.3], pushK(f, 697, 0.001), { fov: 42 });
-const K14b = (f: number) => dolly([-2.7, 2.0, 5.6], [1.3, 1.2, -3.1], pushK(f, 748, 0.001), { fov: 42 });
+// Bid 11 (bukit, S13): WIDE HIGH context (dome + harbour + sea in one frame) -> glide to
+// a SIDE-PROFILE CLOSE of Nani on the dome with the burning harbour behind him; the
+// close-in carries the "Inilah saatnya" punch (~f428). He descends NW at f447+.
+const K11a = (f: number) => dolly([4.5, 5.2, 6.8], [-3.0, 1.0, -1.0], pushK(f, 369, 0.0009), { fov: 44 });
+const K11b = (f: number) => dolly([-10.8, 3.0, 5.6], [-5.2, 1.5, -1.2], pushK(f, 425, 0.0013, 0.013, 28), { fov: 38 });
+// Bid 12 (jalan desa fajar, S14): frames 488-559 are Map B. The visible procession
+// (560-601) rides a WIDE ELEVATED SIDE-TRACKING camera from the east verge — the whole
+// column in frame, Nani's red sash at its head. (Two earlier close rigs failed QA: heads
+// cut / canopy filled the frame — this wide side rig replaces them.)
+const headZ = (f: number) => -5.6 + 4.26 * smooth((f - 488) / 114);
+const K12a = (f: number): Shot => ({ pos: [3.7, 3.4, headZ(f) - 2.1], look: [-5.35, 1.15, headZ(f) + 0.6], fov: 42 });
+const K12b = (f: number): Shot => ({ pos: [3.5, 3.2, headZ(f) - 1.9], look: [-5.35, 1.2, headZ(f) + 0.7], fov: 40 });
+// Bid 13 (kota, S15): LOW STREET level as the prisoners are led in -> rise to HIGH
+// DIAGONAL overview of the arrests -> glide down to a REACTION CLOSE on Nani + Kusno
+// watching ("tanpa satu pun perlawanan", ~f665).
+const K13a = (f: number) => dolly([-1.7, 1.05, 2.6], [4.4, 1.0, -1.3], pushK(f, 602, 0.001), { fov: 42 });
+const K13b = (f: number) => dolly([0.6, 3.8, 3.6], [1.8, 0.9, -1.6], pushK(f, 638, 0.001), { fov: 40 });
+const K13c = (f: number) => dolly([1.5, 1.8, 2.5], [3.55, 1.35, -0.68], pushK(f, 664, 0.0012), { fov: 37 });
+// Bid 14 (kota, S16): FRONT-SIDE three-quarter on the freed men walking out, gentle push
+// while "dibebaskan" lands, then a slow ZOOM-OUT (negative-rate pushK + fov widening)
+// opening the whole yard for "Gorontalo telah merdeka!".
+const K14a = (f: number) => dolly([-1.3, 2.2, 5.9], [1.1, 1.0, -1.45], pushK(f, 697, 0.001), { fov: 40 });
+const K14b = (f: number) => dolly([-1.8, 2.8, 7.6], [1.5, 1.0, -1.5], pushK(f, 748, -0.0008), { fov: 44 });
 
 const CAMS: Record<number, Key[]> = {
-  7: [{ f: 0, s: drifted(K7a, 0.12, 310) }, { f: 55, dur: 34, s: K7b }],
+  7: [{ f: 0, s: drifted(K7a, 0.1, 310) }, { f: 40, dur: 30, s: K7b }, { f: 78, dur: 22, s: K7c }],
   8: [{ f: 107, s: drifted(K8a, 0.16, 300) }, { f: 168, dur: 26, s: K8b }],
-  9: [{ f: 200, s: drifted(K9a, 0.15, 300) }, { f: 245, dur: 26, s: K9b }],
+  9: [{ f: 200, s: drifted(K9a, 0.12, 300) }, { f: 240, dur: 28, s: K9b }],
   10: [{ f: 283, s: drifted(K10a, 0.14, 320) }, { f: 330, dur: 26, s: K10b }],
-  11: [{ f: 369, s: drifted(K11a, 0.13, 320) }, { f: 428, dur: 30, s: K11b }],
-  12: [{ f: 488, s: drifted(K12a, 0.15, 300) }, { f: 545, dur: 30, s: K12b }],
-  13: [{ f: 602, s: drifted(K13a, 0.15, 300) }, { f: 652, dur: 26, s: K13b }],
-  14: [{ f: 697, s: drifted(K14a, 0.16, 300) }, { f: 748, dur: 26, s: K14b }],
+  11: [{ f: 369, s: drifted(K11a, 0.11, 320) }, { f: 425, dur: 32, s: K11b }],
+  12: [{ f: 488, s: K12a }, { f: 566, dur: 24, s: K12b }],
+  13: [{ f: 602, s: drifted(K13a, 0.12, 300) }, { f: 638, dur: 26, s: K13b }, { f: 664, dur: 20, s: K13c }],
+  14: [{ f: 697, s: drifted(K14a, 0.13, 300) }, { f: 748, dur: 30, s: K14b }],
 };
 export const camAt = (id: number, f: number): Cam => run(CAMS[shotById(id).id], f);
 export const keyEnd = (id: number, f: number) => {

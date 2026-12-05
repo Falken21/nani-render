@@ -14,8 +14,11 @@ export type NaniRefs = {
   flagDutch: THREE.Group | null;
   nightProps: THREE.Object3D[];
   lampFlames: THREE.Object3D[];
+  /** warm hero key lights that rake ONLY Nani's ground (v2 design lock, DESAIN-NANI.md);
+   *  intensity is set per shot in world.ts */
+  heroSpots: { spot: THREE.SpotLight; levels: Record<number, number> }[];
 };
-export const NANI: NaniRefs = { groups: {}, flagIndo: null, flagDutch: null, nightProps: [], lampFlames: [] };
+export const NANI: NaniRefs = { groups: {}, flagIndo: null, flagDutch: null, nightProps: [], lampFlames: [], heroSpots: [] };
 
 const mesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(geo, mat);
@@ -148,6 +151,47 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     mesh(g, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 8), M("DarkWood2", "#5a3a20"), -0.8, 1.15, -0.6);
     lampGlow(g, -1.2, 2.3, -2.6, true);   // oil lamp by Nani's door (night)
     lampGlow(g, 5.2, 2.2, -3.4, true);    // neighbour lamp (night)
+    // ---- world density (Falken 5 Des 18:55: no plain backgrounds) ----
+    { // laundry cloths ON the line (they read as the village's morning washing)
+      const cloth = ["#c8553d", "#e8dcc0", "#5d7a9c"];
+      cloth.forEach((cc, i) => {
+        const cl = mesh(g, new THREE.PlaneGeometry(0.72, 0.95), M("Cloth" + i, cc), -5.2 + i * 1.5, 1.68, -0.6);
+        cl.rotation.y = 0.25 - i * 0.14; cl.castShadow = true;
+      });
+      // bamboo fence along the west side of the road (the arak route, Bid. 12)
+      const fb = new Batch();
+      for (let i = 0; i < 9; i++) {
+        const fz = 2.6 - i * 2.05;
+        fb.add(boxGeo(V(-7.35, 0, fz - 0.05), V(-7.15, 1.05, fz + 0.05)), M("Bamboo", "#b39b62"));
+        fb.add(boxGeo(V(-7.38, 0.78, fz - 1.0), V(-7.12, 0.9, fz + 1.0)), M("Bamboo", "#b39b62"));
+        fb.add(boxGeo(V(-7.38, 0.34, fz - 1.0), V(-7.12, 0.44, fz + 1.0)), M("Bamboo", "#b39b62"));
+      }
+      // a wooden hand-cart (gerobak) parked by Nani's steps + firewood stack + water jar
+      fb.add(boxGeo(V(-4.3, 0.55, 0.9), V(-2.9, 0.72, 2.1)), M("CartWood", "#7a5636"));
+      fb.add(boxGeo(V(-4.3, 0.72, 0.9), V(-4.18, 1.05, 2.1)), M("CartWood", "#7a5636"));
+      fb.add(boxGeo(V(-3.02, 0.72, 0.9), V(-2.9, 1.05, 2.1)), M("CartWood", "#7a5636"));
+      fb.build(g);
+      for (const wz of [0.82, 2.18]) {
+        const wheel = mesh(g, new THREE.CylinderGeometry(0.52, 0.52, 0.09, 14), M("CartWheel", "#5a3a20"), -3.6, 0.52, wz);
+        wheel.rotation.x = Math.PI / 2;
+      }
+      for (let i = 0; i < 5; i++) { const log = mesh(g, new THREE.CylinderGeometry(0.09, 0.09, 1.1, 8), M("Firewood", "#8a6242"), 1.9 + (i % 2) * 0.2, 0.12 + Math.floor(i / 2) * 0.19, 0.4); log.rotation.z = Math.PI / 2; }
+      const jar = mesh(g, new THREE.SphereGeometry(0.34, 12, 10), M("Jar", "#7a4a30"), -0.5, 0.3, -2.2); jar.scale.y = 1.15;
+      // ground scatter: grass tufts, flowers, stones along the road and yards
+      const sb = new Batch();
+      prop(sb, kit, "grass_large", -6.6, 0, 1.8, 0.8, 0.4); prop(sb, kit, "grass_large", 1.8, 0, -0.8, 0.9, 2.2);
+      prop(sb, kit, "grass", -6.9, 0, -3.4, 0.8, 1.1); prop(sb, kit, "grass", 2.6, 0, -6.8, 0.85, 0.2);
+      prop(sb, kit, "flower_redA", -2.2, 0, 0.9, 0.55, 0.7); prop(sb, kit, "flower_yellowA", 3.4, 0, -1.9, 0.55, 1.9);
+      prop(sb, kit, "flower_purpleA", -6.8, 0, -8.6, 0.5, 2.6); prop(sb, kit, "grass_large", -1.2, 0, -8.8, 0.8, 1.4);
+      for (const [sx, sz, ss] of [[-6.4, -0.9, 0.16], [-1.9, -4.4, 0.12], [2.2, 2.4, 0.2], [-6.7, -6.1, 0.13]] as const)
+        mesh(g, new THREE.SphereGeometry(ss, 8, 6), M("Stone", "#8d8578"), sx, ss * 0.5, sz);
+      sb.build(g);
+    }
+    // hero key light for Nani on the dawn road (Bid. 12): a warm rake over the column head
+    const hero2 = new THREE.SpotLight("#ffca7a", 0, 30, 0.66, 0.95, 1.3);
+    hero2.position.set(-1.2, 6.6, 2.4); hero2.target.position.set(-5.35, 0.8, -3.6);
+    g.add(hero2, hero2.target);
+    NANI.heroSpots.push({ spot: hero2, levels: { 12: 165 } });
   }
   // ---------- SET 3: colonial town ----------
   {
@@ -160,6 +204,20 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     for (const wx of [-4.6, -2.4, 2.4, 4.6]) b.add(boxGeo(V(wx - 0.6, 2.6, -6.0), V(wx + 0.6, 4.4, -5.85)), M("GovGlass", "#3e5a74"));
     b.add(boxGeo(V(-0.9, 0, -6.0), V(0.9, 3.4, -5.85)), dark);
     b.add(boxGeo(V(-6.5, 4.9, -6.05), V(6.5, 5.2, -5.8)), dark);
+    // ---- world density (Falken 5 Des 18:55): the office yard is dressed, not bare ----
+    // crates + barrels stacked by the office door (evacuation clutter, Bid. 9)
+    b.add(boxGeo(V(-3.4, 0, -5.6), V(-2.5, 0.9, -4.7)), M("Crate", "#8a6a44"));
+    b.add(boxGeo(V(-3.25, 0.9, -5.45), V(-2.6, 1.55, -4.8)), M("Crate", "#77603f"));
+    b.add(boxGeo(V(-2.2, 0, -5.5), V(-1.5, 0.7, -4.8)), M("Crate", "#93744c"));
+    // a wooden notice board (papan pengumuman) with paper sheets, west of the door
+    b.add(boxGeo(V(-5.6, 0, -4.4), V(-5.45, 2.3, -4.25)), M("BoardPost", "#5a4630"));
+    b.add(boxGeo(V(-4.2, 0, -4.4), V(-4.05, 2.3, -4.25)), M("BoardPost", "#5a4630"));
+    b.add(boxGeo(V(-5.75, 1.15, -4.42), V(-3.9, 2.25, -4.28)), M("Board", "#6a5138"));
+    b.add(boxGeo(V(-5.5, 1.5, -4.44), V(-4.9, 2.05, -4.42)), M("Paper", "#e8dfc8"));
+    b.add(boxGeo(V(-4.75, 1.35, -4.44), V(-4.2, 1.95, -4.42)), M("Paper", "#ded2b4"));
+    // an oil-lamp street post at the yard corner
+    b.add(boxGeo(V(6.9, 0, -0.9), V(7.06, 3.1, -0.74)), M("LampPost", "#3f4650"));
+    b.add(boxGeo(V(6.78, 3.1, -1.02), V(7.18, 3.5, -0.62)), M("LampBox", "#2f353d"));
     house(b, -9.5, -4.5, 0.5, 5.5, 4.5, 3.0, 7); house(b, 9.8, -5.0, -0.5, 5.5, 4.5, 3.0, 2);
     prop(b, kit, "tree_cone", -7.6, 0, -1.6, 4.4, 1.2); prop(b, kit, "tree_cone", 7.8, 0, -1.2, 4.2, 2.6);
     b.build(g);
@@ -181,6 +239,17 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     mesh(truck, new THREE.BoxGeometry(0.78, 0.3, 0.55), M("Case1", "#6a4a2e"), 0.4, 1.1, -0.3);
     mesh(truck, new THREE.BoxGeometry(0.66, 0.26, 0.48), M("Case2", "#54423a"), 0.45, 1.38, -0.28);
     mesh(truck, new THREE.BoxGeometry(0.7, 0.28, 0.5), M("Case3", "#77603a"), 1.5, 1.08, 0.35);
+    // two barrels waiting by the yard wall
+    for (const [bx, bz] of [[-5.9, -1.8], [-5.15, -1.65]] as const) {
+      const bar = mesh(g, new THREE.CylinderGeometry(0.34, 0.34, 0.92, 12), M("Barrel", "#6e5136"), bx, 0.46, bz);
+      bar.castShadow = true;
+      mesh(g, new THREE.TorusGeometry(0.345, 0.025, 6, 18), M("BarrelHoop", "#3a3f45"), bx, 0.68, bz).rotation.x = Math.PI / 2;
+    }
+    // hero key light for Nani where he stands watching in Bid. 13
+    const hero3 = new THREE.SpotLight("#ffca7a", 0, 26, 0.6, 0.95, 1.3);
+    hero3.position.set(6.6, 7.0, 3.2); hero3.target.position.set(3.4, 0.9, -0.6);
+    g.add(hero3, hero3.target);
+    NANI.heroSpots.push({ spot: hero3, levels: { 13: 150 } });
   }
   // ---------- SET 4: harbour warehouse / copra ----------
   {
@@ -221,6 +290,48 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     dome.castShadow = true; dome.receiveShadow = true; g.add(dome);
     prop(b, kit, "tree_fat", -8.6, 0, 3.4, 4.6, 0.9);
     b.build(g);
+    // ---- world density (Falken 5 Des 18:55): a working harbour, dressed ----
+    { // anchor + coiled rope + timber pile + crates on the quay; nets draped on a rack
+      const ab = new Batch();
+      ab.add(boxGeo(V(-3.9, 0, -5.9), V(-3.0, 0.85, -5.05)), M("Crate", "#8a6a44"));
+      ab.add(boxGeo(V(-4.6, 0, -5.2), V(-3.95, 0.65, -4.55)), M("Crate", "#77603f"));
+      ab.add(boxGeo(V(6.3, 0, -6.1), V(7.15, 0.85, -5.25)), M("Crate", "#93744c"));
+      ab.build(g);
+      const coil = mesh(g, new THREE.TorusGeometry(0.42, 0.13, 8, 20), M("Rope", "#a8895a"), -0.9, 0.13, -3.9);
+      coil.rotation.x = Math.PI / 2;
+      const coil2 = mesh(g, new THREE.TorusGeometry(0.3, 0.1, 8, 18), M("Rope", "#967950"), -0.85, 0.36, -3.85);
+      coil2.rotation.x = Math.PI / 2;
+      // anchor leaning on the quay edge: shank + stock + flukes
+      const anch = new THREE.Group(); anch.position.set(3.4, 0.05, -2.2); anch.rotation.z = 0.5; anch.rotation.y = 0.4; g.add(anch);
+      mesh(anch, new THREE.CylinderGeometry(0.07, 0.07, 1.5, 8), M("AnchorIron", "#394048"), 0, 0.75, 0);
+      mesh(anch, new THREE.BoxGeometry(0.8, 0.09, 0.09), M("AnchorIron", "#394048"), 0, 1.32, 0);
+      const fl1 = mesh(anch, new THREE.ConeGeometry(0.2, 0.5, 4), M("AnchorIron", "#394048"), -0.3, 0.12, 0); fl1.rotation.z = 0.8;
+      const fl2 = mesh(anch, new THREE.ConeGeometry(0.2, 0.5, 4), M("AnchorIron", "#394048"), 0.3, 0.12, 0); fl2.rotation.z = -0.8;
+      mesh(anch, new THREE.TorusGeometry(0.13, 0.035, 6, 14), M("AnchorIron", "#394048"), 0, 1.55, 0);
+      // timber pile (kayubakar / repair planks) west of the warehouse mouth
+      for (let i = 0; i < 6; i++) {
+        const log = mesh(g, new THREE.CylinderGeometry(0.11, 0.11, 2.6, 8), M("Timber", "#8a6242"), -5.6 + (i % 3) * 0.26, 0.13 + Math.floor(i / 3) * 0.24, -5.6);
+        log.rotation.z = Math.PI / 2; log.rotation.y = 0.06 * i;
+      }
+      // drying net draped over a bamboo rack by the water
+      const rack = new THREE.Group(); rack.position.set(11.8, 0, 0.8); rack.rotation.y = -0.5; g.add(rack);
+      mesh(rack, new THREE.CylinderGeometry(0.045, 0.045, 2.2, 8), M("Bamboo", "#b39b62"), -1.1, 1.1, 0);
+      mesh(rack, new THREE.CylinderGeometry(0.045, 0.045, 2.2, 8), M("Bamboo", "#b39b62"), 1.1, 1.1, 0);
+      const net = mesh(rack, new THREE.PlaneGeometry(2.3, 1.7), M("Net", "#5d6a58"), 0, 1.25, 0);
+      net.rotation.x = 0.18;
+      // grass tufts + stones scatter along the quay and around the dome
+      const sb = new Batch();
+      prop(sb, kit, "grass_large", -8.9, 0, -0.9, 0.85, 0.6); prop(sb, kit, "grass", -4.4, 0, 1.9, 0.8, 1.8);
+      prop(sb, kit, "grass_large", 0.9, 0, -1.6, 0.75, 2.4); prop(sb, kit, "lily_large", 12.6, 0.02, -1.4, 0.9, 0.9);
+      sb.build(g);
+      for (const [sx, sz, ss] of [[-3.3, -1.8, 0.17], [4.9, -0.9, 0.13], [-8.2, 2.6, 0.15]] as const)
+        mesh(g, new THREE.SphereGeometry(ss, 8, 6), M("Stone", "#8d8578"), sx, ss * 0.5, sz);
+    }
+    // hero key light for Nani on the dome (Bid. 11)
+    const hero4 = new THREE.SpotLight("#ffca7a", 0, 30, 0.6, 0.95, 1.3);
+    hero4.position.set(-2.2, 7.6, 4.6); hero4.target.position.set(-6.5, 1.5, 0.5);
+    g.add(hero4, hero4.target);
+    NANI.heroSpots.push({ spot: hero4, levels: { 11: 160 } });
   }
   // ---------- SET 6: Kusno's house interior — the secret meeting ----------
   {
@@ -239,7 +350,26 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     }
     // a low central table the hands will stack on in Bagian 2 — designed in from set stage
     b.add(boxGeo(V(-0.55, 0, -1.75), V(0.55, 0.34, -0.65)), M("Table", "#7a5636"));
+    // ---- world density (Falken 5 Des 18:55): a lived-in meeting room ----
+    // woven floor mat under the circle, papers + a second oil lamp on the table's edge,
+    // water jars and a wooden chest along the walls, a woven wall hanging
+    b.add(boxGeo(V(-2.9, 0.005, -3.3), V(2.9, 0.05, 0.9)), M("Mat", "#a8895a"));
+    b.add(boxGeo(V(-0.4, 0.345, -1.6), V(0.05, 0.37, -1.25)), M("Paper", "#e8dfc8"));
+    b.add(boxGeo(V(0.1, 0.345, -1.05), V(0.48, 0.37, -0.75)), M("Paper", "#ded2b4"));
+    b.add(boxGeo(V(-6.6, 0, 2.6), V(-5.3, 0.85, 3.6)), M("Chest", "#6a4a2e"));
+    b.add(boxGeo(V(-6.6, 0.85, 2.6), V(-5.3, 1.0, 3.6)), M("ChestLid", "#54381f"));
+    b.add(boxGeo(V(5.6, 1.7, -6.28), V(7.0, 3.3, -6.2)), M("Hanging", "#96502a"));
     b.build(g);
+    for (const [jx, jz] of [[6.2, 2.9], [5.6, 3.5]] as const) {
+      const jar = mesh(g, new THREE.SphereGeometry(0.36, 12, 10), M("Jar", "#7a4a30"), jx, 0.34, jz); jar.scale.y = 1.18;
+      mesh(g, new THREE.CylinderGeometry(0.13, 0.16, 0.22, 10), M("Jar", "#7a4a30"), jx, 0.82, jz);
+    }
+    // hero key light for Nani (v2): the hanging lamp throws a warm pool onto the circle's
+    // north seat where he presides (Bid. 7)
+    const hero6 = new THREE.SpotLight("#ffb45e", 0, 14, 0.72, 1.0, 1.2);
+    hero6.position.set(0, 3.15, -1.2); hero6.target.position.set(0, 0.8, -2.2);
+    g.add(hero6, hero6.target);
+    NANI.heroSpots.push({ spot: hero6, levels: { 7: 170 } });
     // hanging lamp: cord + shade + warm bulb + point light
     mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 2.0, 6), M("Cord", "#3a2a18"), 0, 4.4, -1.2);
     const shade = mesh(g, new THREE.CylinderGeometry(0.1, 0.4, 0.3, 16, 1, true), M("LampShade", "#2f5f4a"), 0, 3.35, -1.2);
