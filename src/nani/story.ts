@@ -96,7 +96,7 @@ const K10a = (f: number) => dolly([-6.6, 2.5, 6.8], [1.2, 1.9, -6.0], pushK(f, 2
 const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 330, 0.0011), { fov: 44 });
 // Bid 11 (bukit, S13): over Nani's shoulder from the grass dome — the burning harbour below,
 // smoke column centre-frame; push-in on "Inilah saatnya" (~f440), then ease as he descends.
-const K11a = (f: number) => dolly([-10.6, 3.2, 6.4], [-1.2, 2.2, -6.0], pushK(f, 369, 0.001), { fov: 43 });
+const K11a = (f: number) => dolly([-6.5, 26, 27], [-6.5, 0, 0.5], pushK(f, 369, 0), { fov: 43 }); // DEBUG top-down probe
 const K11b = (f: number) => dolly([-11.8, 3.6, 7.8], [-5.6, 1.9, -4.2], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
 // Bid 12 (jalan desa fajar, S14 + napas): travelling rig ALONGSIDE the marching column —
 // the camera itself walks with them (desa travelling rig), head of column kept centre.
