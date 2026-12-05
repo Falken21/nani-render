@@ -103,12 +103,12 @@ const K11b = (f: number) => dolly([-0.5, 3.8, -11.0], [-7.2, 1.4, -0.8], pushK(f
 const K12a = (f: number) => {
   const u = clamp01((f - 488) / 114);
   const z = -5.6 + u * 4.26;
-  return dolly([-9.5, 2.0, z + 5.2], [-5.05, 1.2, z - 0.6], pushK(f, 488, 0.0006), { fov: 42 });
+  return dolly([-5.0, 2.3, z - 12.8], [-5.35, 1.3, z + 1.5], pushK(f, 488, 0.0006), { fov: 42 });
 };
 const K12b = (f: number) => {
   const u = clamp01((f - 488) / 114);
   const z = -5.6 + u * 4.26;
-  return dolly([-9.3, 1.9, z + 5.1], [-4.9, 1.15, z - 0.4], pushK(f, 545, 0.0009), { fov: 42 });
+  return dolly([-5.3, 2.2, z - 12.4], [-5.2, 1.25, z + 1.8], pushK(f, 545, 0.0009), { fov: 42 });
 };
 // Bid 13 (kota, S15): youths at the doors; the escorted officials walk toward the yard.
 const K13a = (f: number) => dolly([2.7, 1.95, 5.7], [-0.5, 1.3, -4.3], pushK(f, 602, 0.0012), { fov: 42 });
