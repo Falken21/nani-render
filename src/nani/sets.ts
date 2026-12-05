@@ -204,7 +204,7 @@ export const buildNaniSets = (root: THREE.Object3D, kit: Kit) => {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), M("Sea", "#3f7fa8"));
     sea.rotation.x = -Math.PI / 2; sea.position.set(14, 0.01, -4); g.add(sea);
     // the motor ship KALIO riding at the quay (Bagian 2, Bid. 10-11: she burns with the warehouse)
-    const ship = new THREE.Group(); ship.position.set(13.6, 0, -3.4); ship.rotation.y = 0.06; g.add(ship);
+    const ship = new THREE.Group(); ship.position.set(9.2, 0, -3.2); ship.rotation.y = 0.06; g.add(ship);
     const hullM = M("ShipHull", "#37414a"), deckM = M("ShipDeck", "#6a5138");
     mesh(ship, new THREE.BoxGeometry(6.4, 1.15, 2.0), hullM, 0, 0.62, 0);
     const bow = mesh(ship, new THREE.BoxGeometry(1.7, 1.15, 1.96), hullM, 3.9, 0.62, 0); bow.rotation.y = 0.5;

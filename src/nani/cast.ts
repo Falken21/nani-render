@@ -293,9 +293,10 @@ const fxFlame = (p: PenT, ph: number) => {
   for (const [s, col] of layers) {
     const wob = Math.sin(ph * Math.PI * 2 + s * 5.0) * 9 * s;
     const tipX = 120 + wob, tipY = 292 - 252 * s, baseY = 294, hw = 44 * s;
+    const prof = (u: number) => hw * Math.pow(Math.sin(Math.PI * (0.16 + 0.84 * u)), 1.15) * (1 - 0.82 * u * u);
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push([120 - hw * Math.sin(u * Math.PI * 0.55) + (tipX - 120) * u * u, baseY + (tipY - baseY) * u]); }
-    for (let i = 6; i >= 0; i--) { const u = i / 6; pts.push([120 + hw * Math.sin(u * Math.PI * 0.55) + (tipX - 120) * u * u, baseY + (tipY - baseY) * u]); }
+    for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push([120 - prof(u) + (tipX - 120) * u * u, baseY + (tipY - baseY) * u]); }
+    for (let i = 6; i >= 0; i--) { const u = i / 6; pts.push([120 + prof(u) + (tipX - 120) * u * u, baseY + (tipY - baseY) * u]); }
     p.poly(pts, col, 0);
   }
   for (let i = 0; i < 5; i++) {
@@ -337,15 +338,15 @@ const darkSmoke = (out: Stage, x: number, y: number, z: number, t: number, big =
 const harbourFire = (out: Stage, t: number, growth: number) => {
   const g = clamp01(growth);
   if (g <= 0) return;
-  flameFx(out, 2.9, 1.35 + 1.5 * g, -6.3, 2.7 * (0.4 + 0.6 * g), 3.6 * (0.35 + 0.65 * g), t, 0.13);
+  flameFx(out, 2.9, 1.35 + 1.5 * g, -5.75, 2.7 * (0.4 + 0.6 * g), 3.6 * (0.35 + 0.65 * g), t, 0.13);
   flameFx(out, 5.6, 5.3 + 1.1 * g, -8.0, 2.3 * (0.4 + 0.6 * g), 3.1 * (0.35 + 0.65 * g), t, 0.47);
   const g2 = clamp01(g * 1.25 - 0.25);
   if (g2 > 0) {
     flameFx(out, 8.6, 5.3 + 1.0 * g2, -8.3, 1.8 * (0.4 + 0.6 * g2), 2.5 * (0.35 + 0.65 * g2), t, 0.71);
-    flameFx(out, 12.9, 1.8 + 1.2 * g2, -3.4, 2.1 * (0.4 + 0.6 * g2), 2.9 * (0.35 + 0.65 * g2), t, 0.29);
+    flameFx(out, 8.5, 1.8 + 1.2 * g2, -3.2, 2.1 * (0.4 + 0.6 * g2), 2.9 * (0.35 + 0.65 * g2), t, 0.29);
   }
   darkSmoke(out, 5.4, 7.6, -8.0, t, 1);
-  darkSmoke(out, 12.7, 4.6, -3.4, t + 0.37, 0.85);
+  darkSmoke(out, 8.3, 4.6, -3.2, t + 0.37, 0.85);
 };
 
 // Bid 7 (S9): the twelve lean in around Kusno's table; the hands stack up one by one in the

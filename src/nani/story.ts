@@ -81,23 +81,23 @@ const drifted = (s: (f: number) => Shot, amp = 0.18, per = 300, ph = 0) => (f: n
 
 // Bid 7 (rapat interior, S9): medium on the circle, push IN to the central table where the
 // hands stack; a CeritaJo punch lands on the last word ("merdeka", ~f92).
-const K7a = (f: number) => dolly([0.4, 2.25, 6.1], [0.0, 1.0, -1.2], pushK(f, 0, 0.0016), { fov: 43 });
-const K7b = (f: number) => dolly([0.2, 1.8, 4.3], [0.0, 0.8, -1.2], pushK(f, 55, 0.0018, 0.014, 26), { fov: 42 });
+const K7a = (f: number) => dolly([0.3, 2.7, 7.6], [0.0, 1.05, -1.3], pushK(f, 0, 0.0016), { fov: 43 });
+const K7b = (f: number) => dolly([-0.8, 2.5, 7.3], [0.2, 1.0, -1.4], pushK(f, 55, 0.0018, 0.014, 26), { fov: 42 });
 // Bid 8 (Suwawa, S10): the messenger runs in from the far path; camera drifts with the news,
 // then reframes as Nani strides out.
 const K8a = (f: number) => dolly([3.2, 1.9, 3.8], [-0.5, 1.15, -3.6], pushK(f, 107, 0.0011), { fov: 41 });
 const K8b = (f: number) => dolly([2.6, 1.85, 4.4], [0.2, 1.1, -1.6], pushK(f, 168, 0.0012), { fov: 41 });
 // Bid 9 (kota, S11): officials shuttle suitcases office -> truck; nervous pacing, push-in.
-const K9a = (f: number) => dolly([-2.9, 2.0, 5.9], [1.3, 1.3, -3.8], pushK(f, 200, 0.0012), { fov: 42 });
-const K9b = (f: number) => dolly([-2.2, 1.95, 5.2], [1.8, 1.25, -3.4], pushK(f, 245, 0.0012), { fov: 42 });
+const K9a = (f: number) => dolly([-4.2, 2.6, 9.6], [2.0, 1.2, -3.6], pushK(f, 200, 0.0012), { fov: 42 });
+const K9b = (f: number) => dolly([-3.4, 2.4, 8.8], [2.4, 1.2, -3.4], pushK(f, 245, 0.0012), { fov: 42 });
 // Bid 10 (pelabuhan, S12): wide on the warehouse + the Kalio at the quay; fire grows.
 // Slow push toward the burning bay.
-const K10a = (f: number) => dolly([-4.8, 2.3, 5.0], [4.6, 2.1, -6.9], pushK(f, 283, 0.0011), { fov: 44 });
-const K10b = (f: number) => dolly([-3.6, 2.2, 4.2], [5.2, 2.3, -7.2], pushK(f, 330, 0.0011), { fov: 44 });
+const K10a = (f: number) => dolly([-6.6, 2.5, 6.8], [1.2, 1.9, -6.0], pushK(f, 283, 0.0011), { fov: 44 });
+const K10b = (f: number) => dolly([-5.4, 2.6, 6.2], [6.0, 1.9, -5.4], pushK(f, 330, 0.0011), { fov: 44 });
 // Bid 11 (bukit, S13): over Nani's shoulder from the grass dome — the burning harbour below,
 // smoke column centre-frame; push-in on "Inilah saatnya" (~f440), then ease as he descends.
-const K11a = (f: number) => dolly([-9.3, 3.6, 6.9], [3.4, 2.0, -6.6], pushK(f, 369, 0.001), { fov: 43 });
-const K11b = (f: number) => dolly([-8.7, 3.3, 6.2], [3.8, 2.1, -6.8], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
+const K11a = (f: number) => dolly([-10.8, 4.3, 9.6], [1.2, 1.8, -5.6], pushK(f, 369, 0.001), { fov: 43 });
+const K11b = (f: number) => dolly([-10.2, 4.0, 9.0], [1.6, 1.7, -5.2], pushK(f, 428, 0.0013, 0.013, 28), { fov: 42 });
 // Bid 12 (jalan desa fajar, S14 + napas): travelling rig ALONGSIDE the marching column —
 // the camera itself walks with them (desa travelling rig), head of column kept centre.
 const K12a = (f: number) => {

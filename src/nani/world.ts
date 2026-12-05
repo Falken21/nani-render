@@ -144,10 +144,16 @@ export class World {
     this.fog.near = grp === 6 ? 18 : 40; this.fog.far = grp === 6 ? 160 : 420;
     scene.fog = this.fog; scene.background = null;
     if (grp === 3) { this.hemi.intensity = 0.5; this.sun.color.set("#dfe9f2"); this.sun.intensity = 2.0; }
-    if (grp === 6) { this.hemi.intensity = 0.34; this.hemi.color.set("#ffb45e"); this.sun.intensity = 0.7; this.sun.color.set("#ffb45e"); }
+    if (grp === 6) { this.hemi.intensity = 0.58; this.hemi.color.set("#ffb45e"); this.sun.intensity = 1.15; this.sun.color.set("#ffb45e"); }
 
     // ---- sets, flags, lamps ----
-    for (const k of Object.keys(NANI.groups)) NANI.groups[Number(k)].visible = Number(k) === grp;
+    const seenG = new Set<THREE.Object3D>();
+    for (const k of Object.keys(NANI.groups)) {
+      const gobj = NANI.groups[Number(k)];
+      if (seenG.has(gobj)) continue; // groups[2] and groups[5] share one object — first key wins
+      seenG.add(gobj);
+      gobj.visible = Number(k) === grp;
+    }
     if (this.plaque) this.plaque.visible = grp === 1;
     waveFlag(NANI.flagIndo, t, 1);
     waveFlag(NANI.flagDutch, t, 0.8);
